@@ -14,6 +14,12 @@ const passwordResetSchema = new mongoose.Schema(
       required: true,
     },
 
+    attempts: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     expiresAt: {
       type: Date,
       required: true,

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import ShopBanner from "../../components/shop/ShopBanner";
 import ShopToolbar from "../../components/shop/ShopToolbar";
@@ -11,16 +12,20 @@ import useDebounce from "../../hooks/useDebounce";
 import useBrands from "../../hooks/useBrands";
 
 function Shop() {
-    const [filters, setFilters] = useState({
+    const [searchParams] = useSearchParams();
+    const [view, setView] = useState("grid");
+    const [filters, setFilters] = useState(() => ({
         page: 1,
         limit: 12,
         search: "",
-        category: "",
+        category: searchParams.get("category") || "",
         brand: "",
-        sort: "",
+        sort: searchParams.get("sort") || "featured",
+        featured: searchParams.get("featured") || "",
+        signature: searchParams.get("signature") || "",
         minPrice: "",
         maxPrice: "",
-    });
+    }));
 
     const debouncedSearch = useDebounce(filters.search, 300);
 
@@ -35,6 +40,8 @@ function Shop() {
             filters.category,
             filters.brand,
             filters.sort,
+            filters.featured,
+            filters.signature,
             filters.minPrice,
             filters.maxPrice,
             debouncedSearch,
@@ -76,6 +83,8 @@ function Shop() {
             <ShopToolbar
                 filters={filters}
                 brands={brands}
+                view={view}
+                onViewChange={setView}
                 brandsLoading={brandsLoading}
                 brandsError={brandsError}
                 onFilterChange={updateFilters}
@@ -87,6 +96,7 @@ function Shop() {
                 loading={loading}
                 error={error}
                 onResetFilters={updateFilters}
+                view={view}
             />
 
             <Pagination

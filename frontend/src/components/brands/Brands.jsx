@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 
@@ -9,11 +9,10 @@ import BrandCard from "./BrandCard";
 import BrandHeader from "./BrandHeader";
 import BrandSkeleton from "./BrandSkeleton";
 import useBrands from "../../hooks/useBrands";
+import ScrollReveal from "../animation/ScrollReveal";
 
 function Brands() {
     const { brands, loading, error } = useBrands();
-
-    const [activeIndex, setActiveIndex] = useState(0);
 
     if (loading) {
         return (
@@ -93,9 +92,11 @@ function Brands() {
 
             <div className="container relative z-10 mx-auto px-6">
 
-                <BrandHeader />
+                <ScrollReveal>
+                    <BrandHeader />
+                </ScrollReveal>
 
-                <div className="relative mt-10 md:mt-16 px-0 sm:px-8 lg:px-14 xl:px-24 pt-4 md:pt-8">
+                <ScrollReveal className="relative mt-10 md:mt-16 px-0 sm:px-8 lg:px-14 xl:px-24 pt-4 md:pt-8">
                     <Swiper
                         modules={[Pagination]}
                         pagination={{
@@ -106,9 +107,6 @@ function Brands() {
                         centeredSlides={false}
                         loop={true}
                         grabCursor={true}
-                        onSlideChange={(swiper) => {
-                            setActiveIndex(swiper.realIndex);
-                        }}
                         breakpoints={{
                             0: {
                                 slidesPerView: 1,
@@ -157,6 +155,7 @@ function Brands() {
                         />
 
                     </div>
+                </ScrollReveal>
 
                     {/* ================= FEATURES ================= */}
 
@@ -179,10 +178,11 @@ function Brands() {
                                 title: "Member Privileges",
                                 text: "Exclusive launches, early access and premium member rewards.",
                             },
-                        ].map((item) => (
+                        ].map((item, index) => (
 
-                            <div
+                            <ScrollReveal
                                 key={item.title}
+                                delay={Math.min(index * 0.1, 0.3)}
                                 className="
                 rounded-3xl
                 border
@@ -227,7 +227,7 @@ function Brands() {
                                     {item.text}
                                 </p>
 
-                            </div>
+                            </ScrollReveal>
 
                         ))}
 
@@ -235,7 +235,7 @@ function Brands() {
 
                     {/* ================= BOTTOM CTA ================= */}
 
-                    <div className="mt-20 text-center">
+                    <ScrollReveal className="mt-20 text-center">
                         <span
                             className="
         text-xs
@@ -259,7 +259,7 @@ function Brands() {
         leading-tight
         text-white
 
-        md:text-5xl
+        md:text-4xl
     "
                         >
                             Discover the world's most iconic whisky houses.
@@ -283,8 +283,12 @@ function Brands() {
                             heritage and timeless luxury.
                         </p>
 
-                        <button
+                        <Link
+                            to="/shop"
                             className="
+        inline-flex
+        items-center
+        justify-center
         mt-8
         rounded-full
         border
@@ -311,11 +315,9 @@ function Brands() {
     "
                         >
                             Explore Collection
-                        </button>
+                        </Link>
 
-                    </div>
-                </div>
-
+                    </ScrollReveal>
             </div>
 
         </section>

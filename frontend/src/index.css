@@ -1,17 +1,27 @@
-@keyframes bottleFloat {
-  0% {
-    transform: translateY(0px) rotate(-2deg);
-  }
-
-  50% {
-    transform: translateY(-18px) rotate(2deg);
-  }
-
-  100% {
-    transform: translateY(0px) rotate(-2deg);
-  }
+.hero-gold-haze {
+  background:
+    radial-gradient(ellipse at 72% 48%, rgba(211, 163, 69, 0.15), transparent 32%),
+    radial-gradient(ellipse at 48% 80%, rgba(130, 82, 22, 0.12), transparent 38%);
+  mix-blend-mode: screen;
 }
 
-.animate-bottle {
-  animation: bottleFloat 6s ease-in-out infinite;
+.hero-title-gold {
+  text-shadow: 0 0 34px rgba(200, 155, 60, 0.18);
+}
+
+.hero-bottle-orbit-inner {
+  border-style: dashed;
+}
+
+.featured-swiper .swiper-wrapper {
+  align-items: stretch;
+}
+
+.featured-swiper .swiper-slide {
+  display: flex;
+  height: auto;
+}
+
+.featured-swiper .swiper-slide > article {
+  width: 100%;
 }

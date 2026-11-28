@@ -4,6 +4,8 @@ import Category from "../models/category.model.js";
 import slugify from "slugify";
 import mongoose from "mongoose";
 
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 
 
 export const createProduct = async (req, res) => {
@@ -25,13 +27,22 @@ export const createProduct = async (req, res) => {
 
     // Required Fields
     if (
-      !name ||
-      !description ||
+      !name?.trim() ||
+      !description?.trim() ||
       !brand ||
       !category ||
-      !price ||
-      !stock ||
-      !sku
+      !mongoose.Types.ObjectId.isValid(brand) ||
+      !mongoose.Types.ObjectId.isValid(category) ||
+      price === undefined ||
+      stock === undefined ||
+      !sku?.trim() ||
+      !Number.isFinite(Number(price)) ||
+      Number(price) < 0 ||
+      !Number.isInteger(Number(stock)) ||
+      Number(stock) < 0 ||
+      !Array.isArray(images) ||
+      images.length === 0 ||
+      (Number(comparePrice) > 0 && Number(comparePrice) < Number(price))
     ) {
       return res.status(400).json({
         success: false,
@@ -72,7 +83,7 @@ export const createProduct = async (req, res) => {
     // Create Product
     const product = await Product.create({
       name,
-      slug: slugify(name, { lower: true }),
+      slug: slugify(name, { lower: true, strict: true }),
       description,
       brand,
       category,
@@ -82,6 +93,7 @@ export const createProduct = async (req, res) => {
       sku,
       images,
       featured,
+      isSignature: Boolean(isSignature),
       status,
     });
 
@@ -91,6 +103,13 @@ export const createProduct = async (req, res) => {
       data: product,
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "A product with this name or SKU already exists.",
+      });
+    }
+
     console.log(error);
 
     return res.status(500).json({
@@ -110,6 +129,8 @@ export const getAllProducts = async (req, res) => {
             category,
             featured,
             signature,
+            minPrice,
+            maxPrice,
             page = 1,
             limit = 10,
             sort,
@@ -122,7 +143,7 @@ export const getAllProducts = async (req, res) => {
         // Search
         if (search?.trim()) {
             query.name = {
-                $regex: search.trim(),
+                $regex: escapeRegExp(search.trim()),
                 $options: "i",
             };
         }
@@ -134,7 +155,24 @@ export const getAllProducts = async (req, res) => {
 
         // Category Filter
         if (category?.trim()) {
-            query.category = category;
+            const categoryFilter = mongoose.Types.ObjectId.isValid(category)
+                ? { _id: category }
+                : { name: { $regex: `^${escapeRegExp(category.trim())}$`, $options: "i" } };
+            const matchingCategory = await Category.findOne({
+                ...categoryFilter,
+                isActive: true,
+            }).select("_id");
+
+            if (!matchingCategory) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Products fetched successfully.",
+                    pagination: { totalProducts: 0, currentPage: 1, totalPages: 0, perPage: 12 },
+                    data: [],
+                });
+            }
+
+            query.category = matchingCategory._id;
         }
 
         // Featured Filter
@@ -151,14 +189,31 @@ export const getAllProducts = async (req, res) => {
             query.isSignature = false;
         }
 
-        const currentPage = Number(page) || 1;
-        const perPage = Number(limit) || 10;
+        const requestedPage = Number(page);
+        const requestedLimit = Number(limit);
+        const currentPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+        const perPage = Number.isInteger(requestedLimit) && requestedLimit > 0
+            ? Math.min(requestedLimit, 48)
+            : 12;
 
-        // Safe Sort
-        const sortValue =
-            sort && sort.trim() !== ""
-                ? sort
-                : "-createdAt";
+        const min = Number(minPrice);
+        const max = Number(maxPrice);
+        if (minPrice !== undefined && Number.isFinite(min)) {
+            query.price = { ...query.price, $gte: min };
+        }
+        if (maxPrice !== undefined && Number.isFinite(max)) {
+            query.price = { ...query.price, $lte: max };
+        }
+
+        const sortOptions = {
+            featured: { featured: -1, createdAt: -1 },
+            "-createdAt": { createdAt: -1 },
+            createdAt: { createdAt: 1 },
+            price: { price: 1 },
+            "-price": { price: -1 },
+            name: { name: 1 },
+        };
+        const sortValue = sortOptions[sort] || sortOptions["-createdAt"];
 
         const totalProducts = await Product.countDocuments(query);
 
@@ -206,7 +261,7 @@ export const getProductById = async (req, res) => {
             });
         }
 
-        const product = await Product.findById(id)
+        const product = await Product.findOne({ _id: id, status: "active" })
             .populate("brand", "name")
             .populate("category", "name");
 
@@ -250,8 +305,31 @@ export const updateProduct = async (req, res) => {
       sku,
       images,
       featured,
+      isSignature,
       status,
     } = req.body;
+
+    if (
+      !name?.trim() ||
+      !description?.trim() ||
+      !brand ||
+      !category ||
+      !mongoose.Types.ObjectId.isValid(brand) ||
+      !mongoose.Types.ObjectId.isValid(category) ||
+      !Number.isFinite(Number(price)) ||
+      Number(price) < 0 ||
+      !Number.isInteger(Number(stock)) ||
+      Number(stock) < 0 ||
+      !sku?.trim() ||
+      !Array.isArray(images) ||
+      images.length === 0 ||
+      (Number(comparePrice) > 0 && Number(comparePrice) < Number(price))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Product details are invalid.",
+      });
+    }
 
     // Check Brand
     const brandExists = await Brand.findById(brand);
@@ -277,10 +355,7 @@ export const updateProduct = async (req, res) => {
       id,
       {
         name,
-        slug: slugify(name, {
-          lower: true,
-          strict: true,
-        }),
+        slug: slugify(name, { lower: true, strict: true }),
         description,
         brand,
         category,
@@ -290,6 +365,7 @@ export const updateProduct = async (req, res) => {
         sku,
         images,
         featured,
+        isSignature,
         status,
       },
       {
@@ -314,6 +390,13 @@ export const updateProduct = async (req, res) => {
     });
 
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "A product with this name or SKU already exists.",
+      });
+    }
+
     console.error(error);
 
     return res.status(500).json({

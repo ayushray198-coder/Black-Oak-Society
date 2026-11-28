@@ -32,16 +32,17 @@ const CartPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[#050505] px-4 pb-20 pt-28 text-white lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <main className="relative min-h-screen overflow-x-clip bg-[#050505] px-4 pb-20 pt-28 text-white lg:px-8">
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-20 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-[#C89B3C]/[0.055] blur-[120px]" />
+      <div className="relative mx-auto max-w-7xl">
         <CartHeader totalItems={totalItems} />
 
         {cart.length === 0 && !loading ? (
           <EmptyCart />
         ) : (
           <>
-            <section className="grid gap-8 xl:grid-cols-[1.7fr_420px]">
-              <div className="space-y-6">
+            <section className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_390px] xl:gap-8">
+              <div className="space-y-4">
                 {cart.map((item) => (
                   <CartItem
                     key={item._id}

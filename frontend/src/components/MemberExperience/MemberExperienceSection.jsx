@@ -1,5 +1,6 @@
 import MemberHeader from "./MemberHeader";
 import MemberGrid from "./MemberGrid";
+import ScrollReveal from "../animation/ScrollReveal";
 
 function MemberExperienceSection() {
     return (
@@ -40,7 +41,9 @@ function MemberExperienceSection() {
 
             <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
 
-                <MemberHeader />
+                <ScrollReveal>
+                    <MemberHeader />
+                </ScrollReveal>
 
                 <div className="mt-14">
                     <MemberGrid />

@@ -28,7 +28,7 @@ export const getAllPayments = async (req, res) => {
     const totalPayments = await Payment.countDocuments(query);
 
     const payments = await Payment.find(query)
-      .populate("user", "name email")
+      .populate("user", "fullName email")
       .populate("order")
       .sort(sort)
       .skip((currentPage - 1) * perPage)
@@ -62,7 +62,7 @@ export const getPaymentById = async (req, res) => {
     const { id } = req.params;
 
     const payment = await Payment.findById(id)
-      .populate("user", "name email")
+      .populate("user", "fullName email")
       .populate({
         path: "order",
         populate: {

@@ -18,9 +18,9 @@ const ProductForm = ({
     description: initialData.description || "",
     brand: initialData.brand?._id || initialData.brand || "",
     category: initialData.category?._id || initialData.category || "",
-    price: initialData.price || "",
-    comparePrice: initialData.comparePrice || "",
-    stock: initialData.stock || "",
+    price: initialData.price ?? "",
+    comparePrice: initialData.comparePrice ?? "",
+    stock: initialData.stock ?? "",
     sku: initialData.sku || "",
     featured: initialData.featured || false,
     isSignature: initialData.isSignature || false,
@@ -61,10 +61,10 @@ useEffect(() => {
       initialData.category?._id ||
       initialData.category ||
       "",
-    price: initialData.price || "",
+    price: initialData.price ?? "",
     comparePrice:
-      initialData.comparePrice || "",
-    stock: initialData.stock || "",
+      initialData.comparePrice ?? "",
+    stock: initialData.stock ?? "",
     sku: initialData.sku || "",
     featured: initialData.featured || false,
     isSignature:

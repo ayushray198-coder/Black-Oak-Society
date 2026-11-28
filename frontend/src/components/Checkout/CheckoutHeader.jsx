@@ -5,7 +5,7 @@ const CheckoutHeader = () => {
     <section className="border-b mt-5 border-[#D8B46A]/20 pb-6 sm:pb-8">
       <div className="flex flex-col items-center text-center gap-4">
         {/* Heading */}
-        <h2 className="text-3xl mt-5 sm:text-4xl lg:text-5xl font-serif font-semibold tracking-wide text-white">
+        <h2 className="mt-5 text-3xl font-serif font-semibold tracking-wide text-white sm:text-4xl">
           Checkout
         </h2>
 

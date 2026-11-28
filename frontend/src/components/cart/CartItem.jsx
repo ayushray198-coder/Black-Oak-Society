@@ -31,64 +31,78 @@ const CartItem = ({
     }).format(v);
 
   return (
-    <article className="rounded-3xl border border-amber-400/15 bg-white/[0.03] p-6 backdrop-blur-xl transition hover:border-amber-400/35">
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="h-56 w-full overflow-hidden rounded-2xl bg-black lg:w-56">
-          <img
-            src={image}
-            alt={name}
-            className="h-full w-full object-contain transition duration-500 hover:scale-105"
-          />
+    <article className="group relative overflow-hidden rounded-[1.6rem] border border-[#C89B3C]/15 bg-[linear-gradient(135deg,rgba(22,20,16,.94),rgba(10,10,10,.98)_62%)] p-4 shadow-[0_14px_40px_rgba(0,0,0,.2)] transition-all duration-500 hover:border-[#C89B3C]/35 sm:p-5">
+      <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#D8B46A]/35 to-transparent opacity-70" />
+      <div className="flex flex-col gap-5 lg:flex-row">
+        <div className="relative h-52 w-full shrink-0 overflow-hidden rounded-[1.15rem] border border-white/[0.06] bg-[radial-gradient(ellipse_at_50%_30%,rgba(200,155,60,.14),transparent_60%),linear-gradient(145deg,#16130e,#080808)] sm:h-56 lg:w-48">
+          {image ? (
+            <img
+              src={image}
+              alt={name}
+              loading="lazy"
+              className="h-full w-full rounded-[1.1rem] object-contain p-2 drop-shadow-[0_16px_16px_rgba(0,0,0,.45)] transition duration-700 group-hover:scale-[1.04]"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center font-serif text-sm text-white/40">Image coming soon</div>
+          )}
         </div>
 
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-amber-400/30 px-3 py-1 text-xs text-amber-300">
+            <span className="rounded-full border border-[#C89B3C]/30 bg-[#C89B3C]/[0.06] px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-[#D8B46A]">
               {brand?.name || "Premium"}
             </span>
 
-            <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-white/60">
+            <span className="rounded-full border border-white/[0.07] bg-white/[0.035] px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-white/50">
               {category?.name || "Luxury"}
             </span>
           </div>
 
-          <h4 className="mt-4 text-3xl font-light text-white">{name}</h4>
+          <h4 className="mt-4 font-serif text-2xl font-medium leading-tight text-[#F4EFE4]">{name}</h4>
 
-          <p className="mt-3 line-clamp-2 text-sm leading-7 text-white/55">
+          <p className="mt-2 line-clamp-2 text-[13px] leading-6 text-white/50">
             {description}
           </p>
 
-          <div className="mt-5 flex items-center gap-2 text-emerald-400">
-            <PackageCheck size={18} />
-            <span className="text-sm">
+          <div className={`mt-4 inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 ${stock > 0 ? "border-emerald-400/15 bg-emerald-400/[0.045] text-emerald-300/80" : "border-red-300/15 bg-red-400/[0.045] text-red-300/75"}`}>
+            <PackageCheck size={15} />
+            <span className="text-[11px]">
               {stock > 0 ? `In Stock (${stock})` : "Out of Stock"}
             </span>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
-            <div className="flex items-center rounded-xl border border-white/10">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center rounded-full border border-white/10 bg-black/25 p-1">
               <button
+                type="button"
+                aria-label={`Decrease quantity of ${name}`}
                 onClick={() => onDecrease(item)}
-                className="p-3 hover:bg-white/10"
+                disabled={item.quantity <= 1}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Minus size={18} />
               </button>
 
-              <span className="min-w-12 px-4 text-center text-white">
+              <span className="min-w-10 px-2 text-center text-sm tabular-nums text-white">
                 {item.quantity}
               </span>
 
               <button
+                type="button"
+                aria-label={`Increase quantity of ${name}`}
                 onClick={() => onIncrease(item)}
-                className="p-3 hover:bg-white/10"
+                disabled={item.quantity >= stock}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Plus size={18} />
               </button>
             </div>
 
             <button
+              type="button"
+              aria-label={`Remove ${name} from cart`}
               onClick={() => onRemove(item)}
-              className="flex items-center gap-2 text-red-400 hover:text-red-300"
+              className="flex items-center gap-2 rounded-full px-3 py-2 text-xs text-white/45 transition hover:bg-red-400/[0.07] hover:text-red-300"
             >
               <Trash2 size={18} />
               Remove
@@ -96,25 +110,25 @@ const CartItem = ({
           </div>
         </div>
 
-        <div className="min-w-[220px] border-t border-white/10 pt-6 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-          <p className="text-sm text-white/50">Unit Price</p>
-          <h3 className="mt-2 text-3xl text-white">{formatPrice(price)}</h3>
+        <div className="min-w-[190px] border-t border-white/[0.08] pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-1">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/40">Unit Price</p>
+          <h3 className="mt-1.5 font-serif text-2xl text-[#F4EFE4]">{formatPrice(price)}</h3>
 
           {comparePrice > price && (
             <>
               <p className="mt-2 line-through text-white/35">
                 {formatPrice(comparePrice)}
               </p>
-              <p className="mt-1 text-sm text-emerald-400">
+              <p className="mt-1 text-xs text-emerald-300/80">
                 Save {formatPrice(savings)}
               </p>
             </>
           )}
 
-          <div className="my-6 h-px bg-white/10" />
+          <div className="my-5 h-px bg-gradient-to-r from-[#C89B3C]/25 to-transparent" />
 
-          <p className="text-sm text-white/50">Line Total</p>
-          <p className="mt-2 text-2xl font-semibold text-amber-300">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/40">Line Total</p>
+          <p className="mt-1.5 text-xl font-semibold tracking-wide text-[#D8B46A]">
             {formatPrice(lineTotal)}
           </p>
         </div>

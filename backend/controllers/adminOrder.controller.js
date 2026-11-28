@@ -34,7 +34,7 @@ export const getAllOrders = async (req, res) => {
     const totalOrders = await Order.countDocuments(query);
 
     const orders = await Order.find(query)
-      .populate("user", "name email")
+      .populate("user", "fullName email phoneNumber")
       .populate("shippingAddress")
       .populate("items.product")
       .sort({
@@ -70,7 +70,7 @@ export const getOrderById = async (req, res) => {
     const { id } = req.params;
 
     const order = await Order.findById(id)
-      .populate("user", "name email phone")
+      .populate("user", "fullName email phoneNumber")
       .populate("shippingAddress")
       .populate("items.product");
 
@@ -132,6 +132,13 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: "Order not found.",
+      });
+    }
+
+    if (orderStatus === "Cancelled" && order.paymentStatus === "Paid") {
+      return res.status(409).json({
+        success: false,
+        message: "Refund the payment before cancelling this order.",
       });
     }
 

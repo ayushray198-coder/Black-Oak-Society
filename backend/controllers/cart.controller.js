@@ -1,24 +1,33 @@
 import Cart from "../models/cart.model.js";
 import Product from "../models/product.model.js";
+import mongoose from "mongoose";
 
 
 
 export const addToCart = async (req, res) => {
   try {
     const { product, quantity } = req.body;
+    const requestedQuantity = quantity ?? 1;
 
     // Validation
-    if (!product) {
+    if (!product || !mongoose.Types.ObjectId.isValid(product)) {
       return res.status(400).json({
         success: false,
         message: "Product is required.",
       });
     }
 
+    if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1 || requestedQuantity > 99) {
+      return res.status(400).json({
+        success: false,
+        message: "Quantity must be a whole number between 1 and 99.",
+      });
+    }
+
     // Check Product Exists
     const existingProduct = await Product.findById(product);
 
-    if (!existingProduct) {
+    if (!existingProduct || existingProduct.status !== "active") {
       return res.status(404).json({
         success: false,
         message: "Product not found.",
@@ -32,7 +41,15 @@ export const addToCart = async (req, res) => {
     });
 
     if (existingCartItem) {
-      existingCartItem.quantity += quantity || 1;
+      const nextQuantity = existingCartItem.quantity + requestedQuantity;
+      if (nextQuantity > existingProduct.stock) {
+        return res.status(400).json({
+          success: false,
+          message: "Requested quantity exceeds available stock.",
+        });
+      }
+
+      existingCartItem.quantity = nextQuantity;
 
       await existingCartItem.save();
 
@@ -43,11 +60,18 @@ export const addToCart = async (req, res) => {
       });
     }
 
+    if (requestedQuantity > existingProduct.stock) {
+      return res.status(400).json({
+        success: false,
+        message: "Requested quantity exceeds available stock.",
+      });
+    }
+
     // Create Cart Item
     const cart = await Cart.create({
       user: req.user._id,
       product,
-      quantity: quantity || 1,
+      quantity: requestedQuantity,
       price: existingProduct.price,
     });
 
@@ -112,10 +136,25 @@ export const updateCartQuantity = async (req, res) => {
     const { quantity } = req.body;
 
     // Validation
-    if (!quantity || quantity < 1) {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
       return res.status(400).json({
         success: false,
-        message: "Quantity must be at least 1.",
+        message: "Quantity must be a whole number between 1 and 99.",
+      });
+    }
+
+    const cartItem = await Cart.findOne({ _id: id, user: req.user._id }).populate("product");
+    if (!cartItem) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart item not found.",
+      });
+    }
+
+    if (!cartItem.product || cartItem.product.status !== "active" || quantity > cartItem.product.stock) {
+      return res.status(400).json({
+        success: false,
+        message: "Requested quantity exceeds available stock.",
       });
     }
 

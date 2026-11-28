@@ -1,6 +1,7 @@
 import FeaturedCTA from "./FeaturedCTA";
 import FeaturedHeader from "./FeaturedHeader";
 import FeaturedSlider from "./FeaturedSlider";
+import ScrollReveal from "../animation/ScrollReveal";
 
 function FeaturedCollection() {
     return (
@@ -21,11 +22,17 @@ function FeaturedCollection() {
 
             <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col gap-16 px-5 sm:px-6 lg:px-8 xl:px-12">
 
-                <FeaturedHeader />
+                <ScrollReveal>
+                    <FeaturedHeader />
+                </ScrollReveal>
 
-                <FeaturedSlider />
+                <ScrollReveal distance={20} scale={1} amount={0.08}>
+                    <FeaturedSlider />
+                </ScrollReveal>
 
-                <FeaturedCTA />
+                <ScrollReveal delay={0.08}>
+                    <FeaturedCTA />
+                </ScrollReveal>
 
             </div>
         </section>

@@ -1,6 +1,13 @@
-import { Heart, ShoppingBag, Star } from "lucide-react";
+import { Heart, ShoppingBag } from "lucide-react";
 
-function FeaturedCard({ product , handleAddToCart}) {
+const formatPrice = (value) =>
+    new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0,
+    }).format(Number(value) || 0);
+
+function FeaturedCard({ product, handleAddToCart, handleWishlist, isWishlisted }) {
 
     const {
         name,
@@ -10,7 +17,6 @@ function FeaturedCard({ product , handleAddToCart}) {
         stock,
         brand,
         category,
-        rating = 5,
         badge = "Premium",
     } = product;
 
@@ -21,10 +27,13 @@ function FeaturedCard({ product , handleAddToCart}) {
         <article
             className="
                 group
+                flex
+                h-full
+                flex-col
                 relative
                 mt-4
                 overflow-hidden
-                rounded-[30px]
+                rounded-[24px]
                 border
                 border-[#C89B3C]/15
                 bg-[#0F0F0F]
@@ -49,7 +58,9 @@ function FeaturedCard({ product , handleAddToCart}) {
             <div
                 className="
                     relative
-                  h-[260px]
+                    shrink-0
+                    h-[210px]
+                    sm:h-[220px]
                   
                     overflow-hidden
                 "
@@ -57,20 +68,26 @@ function FeaturedCard({ product , handleAddToCart}) {
 
                 {/* Image */}
 
-                <img
-                    src={image}
-                    alt={name}
-                    draggable={false}
-                    loading="lazy"
-                    className="
+                {image ? (
+                    <img
+                        src={image}
+                        alt={name}
+                        draggable={false}
+                        loading="lazy"
+                        className="
                         h-full
                         w-full
                         object-cover
                         transition-transform
                         duration-700
                         group-hover:scale-105
-                    "
-                />
+                        "
+                    />
+                ) : (
+                    <div className="flex h-full items-center justify-center font-serif text-white/45">
+                        Image coming soon
+                    </div>
+                )}
 
                 {/* Dark Overlay */}
 
@@ -86,7 +103,7 @@ function FeaturedCard({ product , handleAddToCart}) {
                         flex
                         items-start
                         justify-between
-                        p-4
+                        p-3
                     "
                 >
 
@@ -114,10 +131,14 @@ function FeaturedCard({ product , handleAddToCart}) {
                     {/* Wishlist */}
 
                     <button
+                        type="button"
+                        aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                        aria-pressed={isWishlisted}
+                        onClick={() => handleWishlist(product._id)}
                         className="
                             flex
-                            h-10
-                            w-10
+                            h-9
+                            w-9
                             items-center
                             justify-center
                             rounded-full
@@ -132,7 +153,7 @@ function FeaturedCard({ product , handleAddToCart}) {
                             hover:text-[#C89B3C]
                         "
                     >
-                        <Heart size={16} />
+                        <Heart size={16} className={isWishlisted ? "fill-[#C89B3C] text-[#C89B3C]" : ""} />
                     </button>
 
                 </div>
@@ -147,10 +168,11 @@ function FeaturedCard({ product , handleAddToCart}) {
             <div
                 className="
                     relative
+                    flex-1
                     flex
                     flex-col
-                    gap-4
-                    p-5
+                    gap-3
+                    p-4
                 "
             >
 
@@ -158,7 +180,9 @@ function FeaturedCard({ product , handleAddToCart}) {
 
                 <span
                     className="
-                        text-[10px]
+                        h-4
+                        truncate
+                        text-[9px]
                         font-semibold
                         uppercase
                         tracking-[0.35em]
@@ -173,8 +197,9 @@ function FeaturedCard({ product , handleAddToCart}) {
                 <h4
                     className="
                         line-clamp-2
+                        min-h-[2.3em]
                         font-serif
-                        text-[28px]
+                        text-2xl
                         font-semibold
                         leading-tight
                         tracking-tight
@@ -187,24 +212,9 @@ function FeaturedCard({ product , handleAddToCart}) {
                     {name}
                 </h4>
 
-                {/* Rating */}
-
-                <div
-                    className="
-                        flex
-                        items-center
-                        gap-1.5
-                    "
-                >
-                    {[...Array(rating)].map((_, index) => (
-                        <Star
-                            key={index}
-                            size={13}
-                            fill="currentColor"
-                            className="text-[#C89B3C]"
-                        />
-                    ))}
-                </div>
+                <p className="min-h-9 text-[10px] leading-4 uppercase tracking-[0.18em] text-white/45">
+                    Curated for the Black Oak collection
+                </p>
 
                 {/* Divider */}
 
@@ -232,35 +242,35 @@ function FeaturedCard({ product , handleAddToCart}) {
 
                     <div>
 
-                        <p className="text-[10px] uppercase tracking-[0.25em] text-white/35">
+                        <p className="text-[9px] uppercase tracking-[0.2em] text-white/35">
                             Type
                         </p>
 
-                        <p className="mt-2 text-[13px] text-white/90">
-                            {category?.name || "Single Malt"}
+                        <p className="mt-1 min-h-4 truncate text-xs text-white/90">
+                            {category?.name || "Fine Spirit"}
                         </p>
 
                     </div>
 
                     <div>
 
-                        <p className="text-[10px] uppercase tracking-[0.25em] text-white/35">
-                            Origin
+                        <p className="text-[9px] uppercase tracking-[0.2em] text-white/35">
+                            Availability
                         </p>
 
-                        <p className="mt-2 text-[13px] text-white/90">
-                            Scotland
+                        <p className="mt-1 min-h-4 truncate text-xs text-white/90">
+                            {stock > 0 ? "In Stock" : "Unavailable"}
                         </p>
 
                     </div>
 
                     <div>
 
-                        <p className="text-[10px] uppercase tracking-[0.25em] text-white/35">
+                        <p className="text-[9px] uppercase tracking-[0.2em] text-white/35">
                             Brand
                         </p>
 
-                        <p className="mt-2 text-[13px] text-white/90">
+                        <p className="mt-1 min-h-4 truncate text-xs text-white/90">
                             {brand?.name}
                         </p>
 
@@ -308,7 +318,7 @@ function FeaturedCard({ product , handleAddToCart}) {
                                 text-white/40
                             "
                         >
-                            Starting From
+                            Price
                         </p>
 
                         <div
@@ -322,14 +332,14 @@ function FeaturedCard({ product , handleAddToCart}) {
 
                             <span
                                 className="
-                                    text-[30px]
+                                    text-[26px]
                                     font-bold
                                     leading-none
                                     tracking-tight
                                     text-[#C89B3C]
                                 "
                             >
-                                ₹{price?.toLocaleString()}
+                                {formatPrice(price)}
                             </span>
 
                             {comparePrice > 0 && (
@@ -342,7 +352,7 @@ function FeaturedCard({ product , handleAddToCart}) {
                                         line-through
                                     "
                                 >
-                                    ₹{comparePrice.toLocaleString()}
+                                    {formatPrice(comparePrice)}
                                 </span>
 
                             )}
@@ -357,9 +367,9 @@ function FeaturedCard({ product , handleAddToCart}) {
                         className={`
                             rounded-full
                             border
-                            px-3
-                            py-1.5
-                            text-xs
+                            px-2.5
+                            py-1
+                            text-[10px]
                             font-medium
                             backdrop-blur-xl
 
@@ -369,7 +379,7 @@ function FeaturedCard({ product , handleAddToCart}) {
                             }
                         `}
                     >
-                        {stock > 0 ? "InStock" : "Out of Stock"}
+                        {stock > 0 ? "In Stock" : "Out of Stock"}
                     </div>
 
                 </div>
@@ -383,24 +393,25 @@ function FeaturedCard({ product , handleAddToCart}) {
                 <button
                     type="button"
                     onClick={() => handleAddToCart(product._id)}
+                    disabled={stock < 1}
                     className="
                         group/button
                         relative
                         mt-1
                         flex
-                        h-12
+                        h-10
                         w-full
                         items-center
                         justify-center
                         gap-3
                         overflow-hidden
-                        rounded-2xl
+                        rounded-xl
                         border
                         border-[#C89B3C]/40
                         bg-[#C89B3C]
                         font-semibold
                         uppercase
-                        tracking-[0.18em]
+                        tracking-[0.14em]
                         text-black
                         transition-all
                         duration-500
@@ -429,7 +440,7 @@ function FeaturedCard({ product , handleAddToCart}) {
                     />
 
                     <ShoppingBag
-                        size={16}
+                        size={14}
                         className="
                             relative
                             z-10
@@ -442,7 +453,7 @@ function FeaturedCard({ product , handleAddToCart}) {
                             z-10
                         "
                     >
-                        Add To Cart
+                        {stock > 0 ? "Add To Cart" : "Out Of Stock"}
                     </span>
 
                 </button>

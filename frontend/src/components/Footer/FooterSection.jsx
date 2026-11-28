@@ -2,6 +2,7 @@ import FooterBrand from "./FooterBrand";
 import FooterLinks from "./FooterLinks";
 import FooterBottom from "./FooterBottom";
 import { footerData } from "./footerData";
+import ScrollReveal from "../animation/ScrollReveal";
 
 function FooterSection() {
     const { navigation, collections, support } = footerData;
@@ -57,10 +58,10 @@ function FooterSection() {
                 className="
                     relative
                     z-10
-                    container
                     mx-auto
+                    max-w-[1360px]
                     px-6
-                    py-24
+                    py-20
                 "
             >
                 {/* Main Footer */}
@@ -68,31 +69,34 @@ function FooterSection() {
                 <div
                     className="
                         grid
-                        gap-16
-                        lg:grid-cols-[1.6fr_1fr_1fr_1fr]
+                        gap-x-12
+                        gap-y-14
+                        md:grid-cols-2
+                        lg:grid-cols-[minmax(300px,1.45fr)_repeat(3,minmax(170px,1fr))]
                     "
                 >
-                    <FooterBrand />
+                    <ScrollReveal>
+                        <FooterBrand />
+                    </ScrollReveal>
 
-                    <FooterLinks
-                        title={navigation.title}
-                        links={navigation.links}
-                    />
+                    <ScrollReveal delay={0.08} distance={18}>
+                        <FooterLinks title={navigation.title} links={navigation.links} />
+                    </ScrollReveal>
 
-                    <FooterLinks
-                        title={collections.title}
-                        links={collections.links}
-                    />
+                    <ScrollReveal delay={0.16} distance={18}>
+                        <FooterLinks title={collections.title} links={collections.links} />
+                    </ScrollReveal>
 
-                    <FooterLinks
-                        title={support.title}
-                        links={support.links}
-                    />
+                    <ScrollReveal delay={0.24} distance={18}>
+                        <FooterLinks title={support.title} links={support.links} />
+                    </ScrollReveal>
                 </div>
 
                 {/* Bottom */}
 
-                <FooterBottom />
+                <ScrollReveal delay={0.12} distance={14}>
+                    <FooterBottom />
+                </ScrollReveal>
 
             </div>
         </footer>

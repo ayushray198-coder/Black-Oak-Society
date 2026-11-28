@@ -6,10 +6,10 @@ function FooterBottom() {
     return (
         <div
             className="
-                mt-20
+                mt-16
                 border-t
                 border-[#C89B3C]/10
-                pt-8
+                pt-6
             "
         >
             <div
@@ -18,13 +18,14 @@ function FooterBottom() {
                     flex-col
                     items-center
                     justify-between
-                    gap-8
-                    lg:flex-row
+                    gap-4
+                    sm:flex-row
+                    sm:gap-8
                 "
             >
                 {/* Social Icons */}
 
-                <div className="flex items-center gap-4">
+                <div className={socials.length ? "flex items-center gap-4" : "hidden"}>
 
                     {socials.map((social) => {
                         const Icon = social.icon;
@@ -69,26 +70,12 @@ function FooterBottom() {
 
                 {/* Copyright */}
 
-                <div className="text-center lg:text-right">
-
-                    <p
-                        className="
-                            text-[14px]
-                            text-white/45
-                        "
-                    >
+                <div className={`flex flex-col gap-3 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left ${socials.length ? "sm:ml-auto" : "w-full"}`}>
+                    <p className="text-xs text-white/55">
                         {copyright}
                     </p>
 
-                    <p
-                        className="
-                            mt-2
-                            text-[12px]
-                            uppercase
-                            tracking-[0.18em]
-                            text-[#C89B3C]/70
-                        "
-                    >
+                    <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#C89B3C]/75">
                         {disclaimer}
                     </p>
 

@@ -2,8 +2,11 @@ import { Router } from "express";
 import { sendOtp, verifyOtp, loginUser, getProfile, logoutUser, changePassword,
     refreshAccessToken , resendOtp , forgotPassword, resetPassword} from "../controllers/auth.controller.js";
 import authMiddleware from "../middlewares/auth.middleware.js";
+import authRateLimit from "../middlewares/authRateLimit.middleware.js";
 
 const router = Router();
+
+router.use(authRateLimit);
 
 // Send OTP
 router.post("/send-otp", sendOtp);

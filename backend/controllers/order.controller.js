@@ -1,6 +1,7 @@
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import Address from "../models/address.model.js";
+import mongoose from "mongoose";
 
 
 export const placeOrder = async (req, res) => {
@@ -8,16 +9,45 @@ export const placeOrder = async (req, res) => {
     const { items, shippingAddress, paymentMethod } = req.body;
 
     // Validation
+    const validPaymentMethods = ["UPI", "Card", "Net Banking", "Cash on Delivery"];
     if (
-      !items ||
+      !Array.isArray(items) ||
       items.length === 0 ||
+      items.length > 50 ||
       !shippingAddress ||
-      !paymentMethod
+      !mongoose.Types.ObjectId.isValid(shippingAddress) ||
+      !validPaymentMethods.includes(paymentMethod)
     ) {
       return res.status(400).json({
         success: false,
-        message: "All required fields are required.",
+        message: "A valid address, payment method, and order items are required.",
       });
+    }
+
+    const quantities = new Map();
+    for (const item of items) {
+      if (
+        !item?.product ||
+        !mongoose.Types.ObjectId.isValid(item.product) ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1 ||
+        item.quantity > 99
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Each item must have a valid product and quantity between 1 and 99.",
+        });
+      }
+
+      const productId = String(item.product);
+      const nextQuantity = (quantities.get(productId) || 0) + item.quantity;
+      if (nextQuantity > 99) {
+        return res.status(400).json({
+          success: false,
+          message: "An item quantity cannot exceed 99.",
+        });
+      }
+      quantities.set(productId, nextQuantity);
     }
 
     // Check Address Exists
@@ -33,28 +63,38 @@ export const placeOrder = async (req, res) => {
       });
     }
 
+    const products = await Product.find({
+      _id: { $in: [...quantities.keys()] },
+      status: "active",
+    });
+
+    if (products.length !== quantities.size) {
+      return res.status(404).json({
+        success: false,
+        message: "One or more products are unavailable.",
+      });
+    }
+
+    const orderItems = [];
     let subtotal = 0;
-
-    // Validate Products & Calculate Total
-    for (const item of items) {
-      const product = await Product.findById(item.product);
-
-      if (!product) {
-        return res.status(404).json({
+    for (const product of products) {
+      const quantity = quantities.get(String(product._id));
+      if (quantity > product.stock) {
+        return res.status(400).json({
           success: false,
-          message: "Product not found.",
+          message: `${product.name} does not have enough stock available.`,
         });
       }
 
-      subtotal += product.price * item.quantity;
-
-      // Save latest product price
-      item.price = product.price;
+      subtotal += product.price * quantity;
+      orderItems.push({ product: product._id, quantity, price: product.price });
     }
+
+    subtotal = Math.round(subtotal * 100) / 100;
 
     const shippingCharge = 100;
 
-    const tax = subtotal * 0.18;
+    const tax = Math.round(subtotal * 0.18 * 100) / 100;
 
     const totalAmount =
       subtotal + shippingCharge + tax;
@@ -62,7 +102,7 @@ export const placeOrder = async (req, res) => {
     // Create Order
     const order = await Order.create({
       user: req.user._id,
-      items,
+      items: orderItems,
       shippingAddress,
       subtotal,
       shippingCharge,
@@ -179,6 +219,13 @@ export const cancelOrder = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Order is already cancelled.",
+      });
+    }
+
+    if (order.paymentStatus === "Paid") {
+      return res.status(409).json({
+        success: false,
+        message: "Paid orders must be refunded before cancellation.",
       });
     }
 

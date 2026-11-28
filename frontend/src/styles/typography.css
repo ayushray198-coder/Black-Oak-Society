@@ -13,40 +13,43 @@ body {
    HEADINGS
 ========================================== */
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  color: inherit;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: inherit;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
 
-h1 {
-  font-size: clamp(3rem, 6vw, 5rem);
-}
+  h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  }
 
-h2 {
-  font-size: clamp(2.4rem, 4vw, 3.5rem);
-}
+  h2 {
+    font-size: clamp(1.875rem, 3.5vw, 2.75rem);
+  }
 
-h3 {
-  font-size: clamp(2rem, 3vw, 2.8rem);
-}
+  h3 {
+    font-size: clamp(1.5rem, 2.5vw, 2.125rem);
+  }
 
-h4 {
-  font-size: clamp(1.5rem, 2vw, 2rem);
-}
+  h4 {
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+  }
 
-h5 {
-  font-size: 1.25rem;
-}
+  h5 {
+    font-size: 1.125rem;
+  }
 
-h6 {
-  font-size: 1rem;
+  h6 {
+    font-size: 1rem;
+  }
 }
 
 p {

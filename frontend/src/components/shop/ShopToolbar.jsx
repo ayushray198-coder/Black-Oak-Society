@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
     Grid2X2,
     List,
@@ -24,13 +24,22 @@ const sortOptions = [
     "Name : A-Z",
 ];
 
+const sortValues = {
+    Featured: "featured",
+    Newest: "-createdAt",
+    "Price : Low to High": "price",
+    "Price : High to Low": "-price",
+    "Name : A-Z": "name",
+};
+
 function ShopToolbar({
     filters,
     brands = [],
     onFilterChange,
+    view = "grid",
+    onViewChange,
     totalProducts = 0,
 }) {
-    const [view, setView] = useState("grid");
 
     const brandOptions = useMemo(
         () => [
@@ -52,7 +61,9 @@ function ShopToolbar({
             search: "",
             category: "",
             brand: "",
-            sort: "",
+            sort: "featured",
+            featured: "",
+            signature: "",
             minPrice: "",
             maxPrice: "",
         });
@@ -126,16 +137,13 @@ function ShopToolbar({
 
                         <LuxurySelect
                             value={
-                                filters.sort ||
+                                Object.entries(sortValues).find(([, value]) => value === filters.sort)?.[0] ||
                                 sortOptions[0]
                             }
                             options={sortOptions}
                             onChange={(value) =>
                                 onFilterChange({
-                                    sort:
-                                        value === "Featured"
-                                            ? ""
-                                            : value,
+                                    sort: sortValues[value] ?? "",
                                 })
                             }
                         />
@@ -171,7 +179,7 @@ function ShopToolbar({
 
                             <button
                                 type="button"
-                                onClick={() => setView("grid")}
+                                onClick={() => onViewChange?.("grid")}
                                 className={`flex h-12 w-12 items-center justify-center transition-all duration-300 ${view === "grid"
                                     ? "bg-[#C8A04D] text-black"
                                     : "text-white hover:bg-[#181818]"
@@ -182,7 +190,7 @@ function ShopToolbar({
 
                             <button
                                 type="button"
-                                onClick={() => setView("list")}
+                                onClick={() => onViewChange?.("list")}
                                 className={`flex h-12 w-12 items-center justify-center transition-all duration-300 ${view === "list"
                                     ? "bg-[#C8A04D] text-black"
                                     : "text-white hover:bg-[#181818]"

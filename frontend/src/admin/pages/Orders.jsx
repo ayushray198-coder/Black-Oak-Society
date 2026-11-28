@@ -176,7 +176,7 @@ const Orders = () => {
                   </td>
 
                   <td className="px-6 py-4 text-zinc-300">
-                    {order.user?.name || "N/A"}
+                    {order.user?.fullName || "N/A"}
                   </td>
 
                   <td className="px-6 py-4 font-medium text-amber-400">

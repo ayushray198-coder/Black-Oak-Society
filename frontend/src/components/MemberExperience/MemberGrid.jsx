@@ -1,5 +1,6 @@
 import MemberCard from "./MemberCard";
 import { memberData } from "./memberData";
+import ScrollReveal from "../animation/ScrollReveal";
 
 function MemberGrid() {
     return (
@@ -15,11 +16,10 @@ function MemberGrid() {
                 lg:grid-cols-5
             "
         >
-            {memberData.benefits.map((benefit) => (
-                <MemberCard
-                    key={benefit.id}
-                    benefit={benefit}
-                />
+            {memberData.benefits.map((benefit, index) => (
+                <ScrollReveal key={benefit.id} delay={Math.min(index * 0.08, 0.32)} distance={20}>
+                    <MemberCard benefit={benefit} />
+                </ScrollReveal>
             ))}
         </div>
     );

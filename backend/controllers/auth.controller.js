@@ -11,17 +11,32 @@ import {
   generateRefreshToken,
 } from "../utils/generateToken.js";
 
+const normalizeEmail = (email) =>
+  typeof email === "string" ? email.trim().toLowerCase() : "";
+const verifyStoredOtp = (submitted, stored) =>
+  stored.startsWith("$2")
+    ? bcrypt.compare(String(submitted), stored)
+    : Promise.resolve(stored === String(submitted));
+
 // ==========================
 // SEND OTP
 // ==========================
 const sendOtp = async (req, res) => {
   try {
-    const { fullName, email, password, phoneNumber } = req.body;
+    const { fullName, password, phoneNumber } = req.body;
+    const email = normalizeEmail(req.body.email);
 
-    if (!fullName || !email || !password) {
+    if (!fullName?.trim() || !email || !password) {
       return res.status(400).json({
         success: false,
         message: "All required fields are mandatory.",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long.",
       });
     }
 
@@ -45,7 +60,7 @@ const sendOtp = async (req, res) => {
       email,
       password: hashedPassword,
       phoneNumber,
-      otp,
+      otp: await bcrypt.hash(otp, 10),
       expiresAt: new Date(Date.now() + 5 * 60 * 1000),
     });
 
@@ -70,7 +85,8 @@ const sendOtp = async (req, res) => {
 // ==========================
 const verifyOtp = async (req, res) => {
   try {
-    const { email, otp } = req.body;
+    const { otp } = req.body;
+    const email = normalizeEmail(req.body.email);
 
     if (!email || !otp) {
       return res.status(400).json({
@@ -97,10 +113,17 @@ const verifyOtp = async (req, res) => {
       });
     }
 
-    if (otpData.otp !== otp) {
+    if (!(await verifyStoredOtp(otp, otpData.otp))) {
+      otpData.attempts = (otpData.attempts || 0) + 1;
+      if (otpData.attempts >= 5) {
+        await OTP.deleteOne({ _id: otpData._id });
+      } else {
+        await otpData.save();
+      }
+
       return res.status(400).json({
         success: false,
-        message: "Invalid OTP.",
+        message: otpData.attempts >= 5 ? "Too many invalid attempts. Request a new OTP." : "Invalid OTP.",
       });
     }
 
@@ -140,7 +163,6 @@ const verifyOtp = async (req, res) => {
       .json({
         success: true,
         message: "Account created successfully.",
-        accessToken,
         user: safeUser
       });
   } catch (error) {
@@ -156,7 +178,8 @@ const verifyOtp = async (req, res) => {
 
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const email = normalizeEmail(req.body.email);
 
     // Required Fields
     if (!email || !password) {
@@ -170,9 +193,9 @@ const loginUser = async (req, res) => {
     const user = await User.findOne({ email });
 
     if (!user) {
-      return res.status(404).json({
+      return res.status(401).json({
         success: false,
-        message: "User not found.",
+        message: "Invalid email or password.",
       });
     }
 
@@ -216,7 +239,7 @@ const loginUser = async (req, res) => {
       .status(200)
       .cookie("accessToken", accessToken, {
         ...cookieOptions,
-        maxAge: 7 * 24 * 60 * 1000,
+        maxAge: 15 * 60 * 1000,
       })
       .cookie("refreshToken", refreshToken, {
         ...cookieOptions,
@@ -225,7 +248,6 @@ const loginUser = async (req, res) => {
       .json({
         success: true,
         message: "Login Successful.",
-        accessToken,
         user: safeUser,
       });
 
@@ -264,8 +286,8 @@ const logoutUser = async (req, res) => {
 
     return res
       .status(200)
-      .clearCookie("accessToken")
-      .clearCookie("refreshToken")
+      .clearCookie("accessToken", cookieOptions)
+      .clearCookie("refreshToken", cookieOptions)
       .json({
         success: true,
         message: "Logout Successful.",
@@ -309,6 +331,13 @@ const refreshAccessToken = async (req, res) => {
       });
     }
 
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been blocked.",
+      });
+    }
+
     if (user.refreshToken !== refreshToken) {
       return res.status(401).json({
         success: false,
@@ -317,6 +346,10 @@ const refreshAccessToken = async (req, res) => {
     }
 
     const newAccessToken = generateAccessToken(user._id);
+    const newRefreshToken = generateRefreshToken(user._id);
+
+    user.refreshToken = newRefreshToken;
+    await user.save();
 
     return res
       .status(200)
@@ -324,10 +357,13 @@ const refreshAccessToken = async (req, res) => {
         ...cookieOptions,
         maxAge: 15 * 60 * 1000,
       })
+      .cookie("refreshToken", newRefreshToken, {
+        ...cookieOptions,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      })
       .json({
         success: true,
         message: "Access token refreshed successfully.",
-        accessToken: newAccessToken,
       });
 
   } catch (error) {
@@ -344,7 +380,7 @@ const refreshAccessToken = async (req, res) => {
 
 const resendOtp = async (req, res) => {
   try {
-    const { email } = req.body;
+    const email = normalizeEmail(req.body.email);
 
     // Check Email
     if (!email) {
@@ -368,7 +404,8 @@ const resendOtp = async (req, res) => {
     const newOtp = generateOtp();
 
     // Update OTP & Expiry
-    otpData.otp = newOtp;
+    otpData.otp = await bcrypt.hash(newOtp, 10);
+    otpData.attempts = 0;
     otpData.expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
     await otpData.save();
@@ -395,7 +432,7 @@ const resendOtp = async (req, res) => {
 
 const forgotPassword = async (req, res) => {
   try {
-    const { email } = req.body;
+    const email = normalizeEmail(req.body.email);
 
     // Check Email
     if (!email) {
@@ -424,7 +461,7 @@ const forgotPassword = async (req, res) => {
     // Save OTP
     await PasswordReset.create({
       email,
-      otp,
+      otp: await bcrypt.hash(otp, 10),
       expiresAt: new Date(Date.now() + 5 * 60 * 1000),
     });
 
@@ -450,13 +487,21 @@ const forgotPassword = async (req, res) => {
 
 const resetPassword = async (req, res) => {
   try {
-    const { email, otp, newPassword } = req.body;
+    const { otp, newPassword } = req.body;
+    const email = normalizeEmail(req.body.email);
 
     // Validation
     if (!email || !otp || !newPassword) {
       return res.status(400).json({
         success: false,
         message: "Email, OTP and New Password are required.",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long.",
       });
     }
 
@@ -471,10 +516,17 @@ const resetPassword = async (req, res) => {
     }
 
     // Check OTP
-    if (resetData.otp !== otp) {
+    if (!(await verifyStoredOtp(otp, resetData.otp))) {
+      resetData.attempts = (resetData.attempts || 0) + 1;
+      if (resetData.attempts >= 5) {
+        await PasswordReset.deleteOne({ _id: resetData._id });
+      } else {
+        await resetData.save();
+      }
+
       return res.status(400).json({
         success: false,
-        message: "Invalid OTP.",
+        message: resetData.attempts >= 5 ? "Too many invalid attempts. Request a new reset OTP." : "Invalid OTP.",
       });
     }
 
@@ -503,6 +555,7 @@ const resetPassword = async (req, res) => {
 
     // Update Password
     user.password = hashedPassword;
+    user.refreshToken = "";
 
     await user.save();
 
@@ -535,6 +588,13 @@ const changePassword = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Old Password and New Password are required.",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long.",
       });
     }
 
@@ -583,8 +643,8 @@ const changePassword = async (req, res) => {
     // Clear Cookies
     return res
       .status(200)
-      .clearCookie("accessToken")
-      .clearCookie("refreshToken")
+      .clearCookie("accessToken", cookieOptions)
+      .clearCookie("refreshToken", cookieOptions)
       .json({
         success: true,
         message: "Password changed successfully. Please login again.",

@@ -1,11 +1,15 @@
 import { useLayoutEffect } from "react";
+import { useReducedMotion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function useStoryAnimation(sectionRef, imageRef) {
+    const shouldReduceMotion = useReducedMotion();
+
     useLayoutEffect(() => {
+        if (shouldReduceMotion) return undefined;
         if (!sectionRef.current) return;
 
         const ctx = gsap.context(() => {
@@ -57,5 +61,5 @@ export default function useStoryAnimation(sectionRef, imageRef) {
 
         return () => ctx.revert();
 
-    }, [sectionRef, imageRef]);
+    }, [sectionRef, imageRef, shouldReduceMotion]);
 }

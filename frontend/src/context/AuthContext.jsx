@@ -28,10 +28,10 @@ export const AuthProvider = ({ children }) => {
     const logout = async () => {
         try {
             await authService.logout();
-
-            setUser(null);
         } catch (error) {
             console.error(error);
+        } finally {
+            setUser(null);
         }
     };
 

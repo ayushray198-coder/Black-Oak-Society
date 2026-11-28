@@ -131,7 +131,7 @@ const router = createBrowserRouter([
   /* Admin */
 
   {
-    element: <ProtectedRoute />,
+    element: <ProtectedRoute roles={["admin", "super-admin"]} />,
     children: [
       {
         path: "/admin",

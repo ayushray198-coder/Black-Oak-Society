@@ -6,10 +6,12 @@ import OTPInput from "../../components/auth/OTPInput";
 import AuthButton from "../../components/auth/AuthButton";
 
 import authService from "../../services/auth.service";
+import { useAuth } from "../../context/AuthContext";
 
 const VerifyOTP = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { setUser } = useAuth();
 
     const email = location.state?.email || "";
 
@@ -36,6 +38,7 @@ const VerifyOTP = () => {
             });
 
             if (response.success) {
+                setUser(response.user);
                 alert(response.message);
 
                 navigate("/");

@@ -24,7 +24,7 @@ const AuthBanner = () => {
                 </div>
 
                 <div>
-                    <h2 className="max-w-lg text-6xl font-light leading-[1.08]">
+                    <h2 className="max-w-lg text-5xl font-light leading-[1.08]">
                         Crafted for the
                         <span className="block text-[#D8B46A]">
                             Extraordinary.
@@ -40,7 +40,7 @@ const AuthBanner = () => {
 
                 <div className="flex items-center gap-12 border-t border-white/10 pt-8">
                     <div>
-                        <h3 className="text-5xl font-light text-[#D8B46A]">
+                        <h3 className="text-4xl font-light text-[#D8B46A]">
                             30+
                         </h3>
 
@@ -50,7 +50,7 @@ const AuthBanner = () => {
                     </div>
 
                     <div>
-                        <h3 className="text-5xl font-light text-[#D8B46A]">
+                        <h3 className="text-4xl font-light text-[#D8B46A]">
                             500+
                         </h3>
 
@@ -60,7 +60,7 @@ const AuthBanner = () => {
                     </div>
 
                     <div>
-                        <h3 className="text-5xl font-light text-[#D8B46A]">
+                        <h3 className="text-4xl font-light text-[#D8B46A]">
                             24/7
                         </h3>
 

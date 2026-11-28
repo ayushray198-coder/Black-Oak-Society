@@ -1,9 +1,3 @@
-import {
-    FaInstagram,
-    FaFacebookF,
-    FaYoutube,
-} from "react-icons/fa6";
-
 export const footerData = {
     brand: {
         name: "BLACK OAK SOCIETY",
@@ -11,58 +5,34 @@ export const footerData = {
         description:
             "A destination for rare spirits, timeless craftsmanship, and an elevated whisky experience designed for modern collectors.",
     },
-
     navigation: {
         title: "Navigation",
         links: [
-            { label: "Home", href: "#" },
-            { label: "Brands", href: "#" },
-            { label: "Collections", href: "#" },
-            { label: "Journal", href: "#" },
+            { label: "Home", href: "/" },
+            { label: "Brands", href: "/#brands" },
+            { label: "Collections", href: "/#featured-collection" },
+            { label: "Our Story", href: "/#about" },
         ],
     },
-
     collections: {
         title: "Collections",
         links: [
-            { label: "Single Malt", href: "#" },
-            { label: "Blended Whisky", href: "#" },
-            { label: "Limited Editions", href: "#" },
-            { label: "Rare Collection", href: "#" },
+            { label: "Shop All", href: "/shop" },
+            { label: "Whisky", href: "/shop?category=Whisky" },
+            { label: "Featured Spirits", href: "/shop?featured=true" },
+            { label: "Signature Collection", href: "/shop?signature=true" },
         ],
     },
-
     support: {
-        title: "Support",
+        title: "Your Account",
         links: [
-            { label: "Contact", href: "#" },
-            { label: "FAQs", href: "#" },
-            { label: "Privacy Policy", href: "#" },
-            { label: "Terms & Conditions", href: "#" },
+            { label: "Contact", href: "/#contact" },
+            { label: "My Orders", href: "/orders" },
+            { label: "My Profile", href: "/profile" },
+            { label: "Wishlist", href: "/wishlist" },
         ],
     },
-
-    socials: [
-        {
-            name: "Instagram",
-            href: "#",
-            icon: FaInstagram,
-        },
-        {
-            name: "Facebook",
-            href: "#",
-            icon: FaFacebookF,
-        },
-        {
-            name: "YouTube",
-            href: "#",
-            icon: FaYoutube,
-        },
-    ],
-
-    copyright:
-        "© 2026 Black Oak Society. All rights reserved.",
-
-    disclaimer:
-        "Enjoy Responsibly • For Legal Drinking Age Only",
+    socials: [],
+    copyright: `\u00A9 ${new Date().getFullYear()} Black Oak Society. All rights reserved.`,
+    disclaimer: "Enjoy Responsibly \u2022 For Legal Drinking Age Only",
 };

@@ -26,10 +26,10 @@ function ProductDescription({ description }) {
                     <h2
                         className="
                             mt-5
-                            text-4xl
+                            text-3xl
                             font-bold
                             text-white
-                            md:text-5xl
+                            md:text-4xl
                         "
                     >
                         Product Description

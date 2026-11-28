@@ -1,7 +1,11 @@
-import axios from "axios"
+import axios from "axios";
+
+const baseURL =
+    import.meta.env.VITE_API_BASE_URL ||
+    (import.meta.env.DEV ? "http://localhost:5000/api/v1" : undefined);
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL,
+    baseURL,
 
     withCredentials: true,
 
@@ -12,6 +16,8 @@ const api = axios.create({
     },
 });
 
+let refreshPromise = null;
+
 api.interceptors.response.use(
     (response) => response,
 
@@ -20,7 +26,9 @@ api.interceptors.response.use(
 
         if (
             error.code === "ECONNABORTED" &&
-            !config.__retry
+            config &&
+            !config.__retry &&
+            ["get", "head", "options"].includes(config.method?.toLowerCase())
         ) {
             config.__retry = true;
 
@@ -29,6 +37,23 @@ api.interceptors.response.use(
             );
 
             return api(config);
+        }
+
+        const isAuthRequest = /\/auth\/(login|send-otp|verify-otp|resend-otp|forgot-password|reset-password|refresh-token)/.test(config?.url || "");
+        if (error.response?.status === 401 && config && !config.__authRetry && !isAuthRequest) {
+            config.__authRetry = true;
+
+            try {
+                if (!refreshPromise) {
+                    refreshPromise = api.post("/auth/refresh-token");
+                }
+                await refreshPromise;
+                return api(config);
+            } catch (refreshError) {
+                return Promise.reject(refreshError);
+            } finally {
+                refreshPromise = null;
+            }
         }
 
         return Promise.reject(error);

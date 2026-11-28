@@ -2,13 +2,16 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReducedMotion } from "framer-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 function useSignatureAnimation() {
     const sectionRef = useRef(null);
+    const shouldReduceMotion = useReducedMotion();
 
     useGSAP(() => {
+        if (shouldReduceMotion) return;
         const ctx = gsap.context(() => {
             gsap.from(".signature-header", {
                 y: 60,
@@ -35,7 +38,7 @@ function useSignatureAnimation() {
         }, sectionRef);
 
         return () => ctx.revert();
-    }, []);
+    }, [shouldReduceMotion]);
 
     return sectionRef;
 }

@@ -1,5 +1,6 @@
 import NewsletterHeader from "./NewsletterHeader";
 import NewsletterForm from "./NewsletterForm";
+import ScrollReveal from "../animation/ScrollReveal";
 
 function NewsletterSection() {
     return (
@@ -135,9 +136,13 @@ function NewsletterSection() {
 
             <div className="relative z-10 container mx-auto px-6">
 
-                <NewsletterHeader />
+                <ScrollReveal>
+                    <NewsletterHeader />
+                </ScrollReveal>
 
-                <NewsletterForm />
+                <ScrollReveal delay={0.12} distance={18}>
+                    <NewsletterForm />
+                </ScrollReveal>
 
             </div>
         </section>

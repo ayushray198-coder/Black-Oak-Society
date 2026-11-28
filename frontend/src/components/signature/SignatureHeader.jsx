@@ -33,13 +33,13 @@ function SignatureHeader() {
             <h2
                 className="
                     mt-8
-                    text-4xl
+                    text-3xl
                     font-light
                     leading-[1.15]
                     tracking-tight
                     text-white
-                    sm:text-5xl
-                    lg:text-6xl
+                    sm:text-4xl
+                    lg:text-5xl
                 "
             >
                 {title.first}{" "}

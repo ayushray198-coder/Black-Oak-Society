@@ -145,7 +145,10 @@ npm run dev
 
 # Environment Variables
 
-Create `.env` files for both frontend and backend.
+Copy `backend/.env.example` to `backend/.env` and
+`frontend/.env.example` to `frontend/.env`, then fill in the credentials.
+Never commit either `.env` file. Set `VITE_API_BASE_URL` to the backend API
+root (including `/api/v1`) for the environment you are running.
 
 > Configure values such as MongoDB connection, JWT secrets, Cloudinary
 > credentials, Razorpay keys, email configuration, and frontend/backend

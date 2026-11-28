@@ -42,7 +42,7 @@ function BrandHeader() {
 
             {/* Heading */}
 
-            <h2 className="mt-6 font-serif text-4xl font-semibold leading-tight text-white sm:mt-7 sm:text-5xl lg:mt-8 lg:text-6xl xl:text-7xl">
+            <h2 className="mt-6 font-serif text-3xl font-semibold leading-tight text-white sm:mt-7 sm:text-4xl lg:mt-8 lg:text-5xl xl:text-6xl">
 
                 Discover the Finest
 

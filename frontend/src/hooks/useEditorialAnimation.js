@@ -1,11 +1,15 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReducedMotion } from "framer-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 function useEditorialAnimation(sectionRef, imageRef) {
+    const shouldReduceMotion = useReducedMotion();
+
     useGSAP(() => {
+        if (shouldReduceMotion) return;
         const section = sectionRef.current;
         const image = imageRef.current;
 
@@ -65,7 +69,7 @@ function useEditorialAnimation(sectionRef, imageRef) {
         }, section);
 
         return () => ctx.revert();
-    }, []);
+    }, [shouldReduceMotion]);
 }
 
 export default useEditorialAnimation;

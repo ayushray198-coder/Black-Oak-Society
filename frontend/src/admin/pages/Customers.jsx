@@ -142,7 +142,7 @@ const Customers = () => {
                   className="border-b border-zinc-800 transition hover:bg-zinc-800/40 last:border-none"
                 >
                   <td className="px-6 py-4 font-medium text-white">
-                    {customer.name}
+                    {customer.fullName}
                   </td>
 
                   <td className="px-6 py-4 text-zinc-400">
@@ -150,7 +150,7 @@ const Customers = () => {
                   </td>
 
                   <td className="px-6 py-4 text-zinc-400">
-                    {customer.phone || "-"}
+                    {customer.phoneNumber || "-"}
                   </td>
 
                   <td className="px-6 py-4 text-zinc-400">

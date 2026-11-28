@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import HeroBottle from "./HeroBottel";
 import HeroContent from "./HeroContent";
 
@@ -22,9 +24,13 @@ function HeroMobile() {
 
             <div className="mt-10 flex flex-col gap-4">
 
-                <button
+                <Link
+                    to="/shop"
                     className="
+                        inline-flex
                         w-full
+                        items-center
+                        justify-center
                         rounded-full
                         bg-[#C89B3C]
                         px-8
@@ -36,12 +42,16 @@ function HeroMobile() {
                         active:scale-95
                     "
                 >
-                    Explore Collection
-                </button>
+                    Explore Collection <ArrowRight aria-hidden="true" size={16} className="ml-2" />
+                </Link>
 
-                <button
+                <Link
+                    to="/#about"
                     className="
+                        inline-flex
                         w-full
+                        items-center
+                        justify-center
                         rounded-full
                         border
                         border-[#C89B3C]
@@ -53,7 +63,7 @@ function HeroMobile() {
                     "
                 >
                     Our Story
-                </button>
+                </Link>
 
             </div>
 

@@ -18,7 +18,7 @@ function EditorialContent() {
 
             {/* Heading */}
 
-            <h2 className="font-serif text-[52px] font-semibold leading-[0.9] tracking-[-0.05em] text-white sm:text-6xl lg:text-[84px] xl:text-[96px]">
+            <h2 className="font-serif text-4xl font-semibold leading-[0.98] tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl">
 
                 {editorial.title.first}
 

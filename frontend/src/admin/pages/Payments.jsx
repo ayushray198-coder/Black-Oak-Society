@@ -179,7 +179,7 @@ const Payments = () => {
                   </td>
 
                   <td className="px-6 py-4 text-zinc-300">
-                    {payment.user?.name || "N/A"}
+                    {payment.user?.fullName || "N/A"}
                   </td>
 
                   <td className="px-6 py-4 font-medium text-amber-400">

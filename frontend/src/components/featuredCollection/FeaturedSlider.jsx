@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "react-hot-toast";
 import { Keyboard, Mousewheel } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
@@ -7,12 +8,16 @@ import FeaturedCard from "./FeaturedCard";
 import FeaturedNavigation from "./FeaturedNavigation";
 import useFeaturedProducts from "../../hooks/useFeaturedProducts";
 import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
+import { useWishlist } from "../../context/WishlistContext";
 
 function FeaturedSlider() {
     const [swiper, setSwiper] = useState(null);
     const [activeIndex, setActiveIndex] = useState(0);
 
     const { addToCart } = useCart();
+    const { user } = useAuth();
+    const { wishlist, addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
     const {
         products,
@@ -23,14 +28,34 @@ function FeaturedSlider() {
 
     // Add To Cart Handler
     const handleAddToCart = async (productId) => {
+        if (!user) {
+            toast.error("Please log in to add items to your cart.");
+            return;
+        }
+
         const result = await addToCart({
             product: productId,
             quantity: 1,
         });
 
-        if (!result.success) {
-            console.error(result.error);
+        if (result.success) toast.success("Added to your cart.");
+        else toast.error(result.error?.response?.data?.message || "Could not add this item to your cart.");
+    };
+
+    const handleWishlist = async (productId) => {
+        if (!user) {
+            toast.error("Please log in to save items to your wishlist.");
+            return;
         }
+
+        const existingItem = wishlist.find((item) => item.product?._id === productId);
+        const isSaved = isInWishlist(productId);
+        const result = isSaved
+            ? await removeFromWishlist(existingItem?._id)
+            : await addToWishlist(productId);
+
+        if (result?.success) toast.success(isSaved ? "Removed from your wishlist." : "Added to your wishlist.");
+        else toast.error(result?.error?.response?.data?.message || "Could not update your wishlist.");
     };
 
     if (loading) {
@@ -97,9 +122,7 @@ function FeaturedSlider() {
             <Swiper
                 modules={[Keyboard, Mousewheel]}
                 onSwiper={setSwiper}
-                onSlideChange={(swiperInstance) =>
-                    setActiveIndex(swiperInstance.realIndex)
-                }
+                onSlideChange={(swiperInstance) => setActiveIndex(swiperInstance.realIndex)}
                 keyboard={{ enabled: true }}
                 mousewheel={{ forceToAxis: true }}
                 watchOverflow
@@ -124,16 +147,17 @@ function FeaturedSlider() {
                         spaceBetween: 28,
                     },
                 }}
-                className="!overflow-hidden !pb-8"
+                className="featured-swiper !overflow-hidden !pb-8"
             >
                 {products.map((product) => (
                     <SwiperSlide
                         key={product._id || product.id}
-                        className="h-auto"
                     >
                         <FeaturedCard
                             product={product}
                             handleAddToCart={handleAddToCart}
+                            handleWishlist={handleWishlist}
+                            isWishlisted={isInWishlist(product._id)}
                         />
                     </SwiperSlide>
                 ))}

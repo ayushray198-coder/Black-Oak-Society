@@ -295,7 +295,7 @@ function ProductHero({ product }) {
 
                     {/* Product Name */}
 
-                    <h2 className="mt-5 text-3xl font-bold leading-[1.1] text-white lg:text-7xl">
+                    <h2 className="mt-5 text-3xl font-bold leading-[1.1] text-white lg:text-5xl xl:text-6xl">
                         {name}
                     </h2>
 

@@ -20,7 +20,7 @@ function ShopBanner() {
 
                 {/* Heading */}
 
-                <h1 className="font-serif text-4xl font-semibold uppercase leading-none tracking-[0.12em] text-white sm:text-5xl md:text-6xl lg:text-7xl">
+                <h1 className="font-serif text-3xl font-semibold uppercase leading-tight tracking-[0.1em] text-white sm:text-4xl md:text-5xl lg:text-6xl">
                     THE{" "}
                     <span className="bg-gradient-to-r from-[#F8E7AE] via-[#D8B46A] to-[#9C6A17] bg-clip-text text-transparent">
                         COLLECTION

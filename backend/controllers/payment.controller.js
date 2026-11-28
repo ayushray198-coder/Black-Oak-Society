@@ -30,6 +30,20 @@ export const createPaymentOrder = async (req, res) => {
       });
     }
 
+    if (order.paymentMethod === "Cash on Delivery") {
+      return res.status(400).json({
+        success: false,
+        message: "Cash on Delivery orders do not use online payment.",
+      });
+    }
+
+    if (order.paymentStatus === "Paid") {
+      return res.status(400).json({
+        success: false,
+        message: "Order is already paid.",
+      });
+    }
+
     // Prevent Duplicate Payment
     const existingPayment = await Payment.findOne({
       order: order._id,
@@ -104,6 +118,13 @@ export const verifyPayment = async (req, res) => {
       });
     }
 
+    if (!/^[a-f\d]{64}$/i.test(razorpay_signature)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payment signature.",
+      });
+    }
+
     // Generate Signature
     const generatedSignature = crypto
       .createHmac(
@@ -116,37 +137,88 @@ export const verifyPayment = async (req, res) => {
       .digest("hex");
 
     // Verify Signature
-    if (generatedSignature !== razorpay_signature) {
+    const expectedBuffer = Buffer.from(generatedSignature, "hex");
+    const receivedBuffer = Buffer.from(razorpay_signature, "hex");
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid payment signature.",
       });
     }
 
-    // Update Payment
-    const payment = await Payment.findOneAndUpdate(
+    const pendingPayment = await Payment.findOne(
       {
         transactionId: razorpay_order_id,
-      },
-      {
-        paymentStatus: "Paid",
-        transactionId: razorpay_payment_id,
-      },
-      {
-        new: true,
+        user: req.user._id,
       }
     );
 
-    if (!payment) {
+    if (!pendingPayment) {
       return res.status(404).json({
         success: false,
         message: "Payment not found.",
       });
     }
 
+    if (pendingPayment.paymentStatus === "Paid") {
+      return res.status(409).json({
+        success: false,
+        message: "Payment has already been verified.",
+      });
+    }
+
+    const order = await Order.findOne({
+      _id: pendingPayment.order,
+      user: req.user._id,
+    });
+    if (!order || order.paymentMethod === "Cash on Delivery") {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    const razorpayPayment = await razorpay.payments.fetch(razorpay_payment_id);
+    const expectedAmount = Math.round(order.totalAmount * 100);
+    if (
+      razorpayPayment.order_id !== razorpay_order_id ||
+      razorpayPayment.status !== "captured" ||
+      razorpayPayment.amount !== expectedAmount ||
+      razorpayPayment.currency !== "INR"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Payment is not captured for the expected order amount.",
+      });
+    }
+
+    const payment = await Payment.findOneAndUpdate(
+      {
+        _id: pendingPayment._id,
+        transactionId: razorpay_order_id,
+        user: req.user._id,
+        paymentStatus: "Pending",
+      },
+      {
+        paymentStatus: "Paid",
+        transactionId: razorpay_payment_id,
+      },
+      { new: true }
+    );
+
+    if (!payment) {
+      return res.status(409).json({
+        success: false,
+        message: "Payment could not be verified. Please refresh and check your orders.",
+      });
+    }
+
     // Update Order
-    await Order.findByIdAndUpdate(
-      payment.order,
+    await Order.findOneAndUpdate(
+      { _id: payment.order, user: req.user._id },
       {
         paymentStatus: "Paid",
         orderStatus: "Confirmed",

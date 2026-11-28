@@ -28,7 +28,7 @@ function FeaturedHeader() {
 
             <h2
                 id="featured-collection-heading"
-                className="mt-5 max-w-5xl text-center font-serif text-4xl font-semibold uppercase leading-[1.08] tracking-wide text-white sm:text-5xl lg:text-6xl xl:text-7xl"
+                className="mt-5 max-w-5xl text-center font-serif text-3xl font-semibold uppercase leading-[1.08] tracking-wide text-white sm:text-4xl lg:text-5xl xl:text-6xl"
             >
                 Featured <span className="text-[#C89B3C]">Collection</span>
             </h2>

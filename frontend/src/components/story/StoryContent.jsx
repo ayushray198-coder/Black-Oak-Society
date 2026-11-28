@@ -80,9 +80,9 @@ function StoryContent() {
 
                     drop-shadow-[0_8px_25px_rgba(0,0,0,.55)]
 
-                    sm:text-5xl
+                    sm:text-4xl
                     lg:mx-0
-                    lg:text-6xl
+                    lg:text-5xl
                 "
             >
                 <span className="text-[#F8F3EA]">

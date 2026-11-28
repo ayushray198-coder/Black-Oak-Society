@@ -18,7 +18,7 @@ export const getAllCustomers = async (req, res) => {
     if (search?.trim()) {
       query.$or = [
         {
-          name: {
+          fullName: {
             $regex: search.trim(),
             $options: "i",
           },
@@ -45,7 +45,7 @@ export const getAllCustomers = async (req, res) => {
     const totalCustomers = await User.countDocuments(query);
 
     const customers = await User.find(query)
-      .select("-password -otp -otpExpiry")
+      .select("-password -refreshToken")
       .sort(sort)
       .skip((currentPage - 1) * perPage)
       .limit(perPage);
@@ -108,13 +108,16 @@ export const toggleCustomerBlockStatus = async (req, res) => {
     customer.isBlocked = !customer.isBlocked;
 
     await customer.save();
+    const safeCustomer = await User.findById(customer._id).select(
+      "-password -refreshToken"
+    );
 
     return res.status(200).json({
       success: true,
       message: customer.isBlocked
         ? "Customer blocked successfully."
         : "Customer unblocked successfully.",
-      data: customer,
+      data: safeCustomer,
     });
 
   } catch (error) {
